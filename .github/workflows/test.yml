@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22"
+          node-version: "24"
           # Remote npm caching is worth it ONLY on an ephemeral GitHub-hosted
           # runner. On the long-lived self-hosted homelab runner ~/.npm already
           # persists between jobs, so `npm ci` there costs ~5s from local disk
