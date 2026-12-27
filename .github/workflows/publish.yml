@@ -118,9 +118,6 @@ jobs:
           DTS_LINES=$(wc -l < dist/index.d.ts)
           echo "::notice::dist/index.d.ts has $DTS_LINES lines of exports"
 
-      - name: Verify package contents
-        run: npm pack --dry-run
-
       - name: Check version consistency
         if: github.event_name == 'release'
         run: |
@@ -134,13 +131,11 @@ jobs:
 
       - name: Pack tarball
         run: |
-          npm pack --ignore-scripts 2>/dev/null
-          TARBALL=$(ls *.tgz)
+          TARBALL=$(npm pack --ignore-scripts)
           echo "TARBALL=$TARBALL" >> "$GITHUB_ENV"
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        continue-on-error: true
         with:
           subject-path: ${{ env.TARBALL }}
 
@@ -153,7 +148,7 @@ jobs:
           DRY_RUN_INPUT="${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || 'false' }}"
           if [ "$DRY_RUN_INPUT" = "true" ]; then
             echo "::notice::Dry run requested — not publishing"
-            npm publish --dry-run
+            npm publish "$TARBALL" --dry-run
             exit 0
           fi
           if [ "${{ vars.PUBLISH_LIVE }}" != "true" ]; then
@@ -162,7 +157,7 @@ jobs:
             echo "build, .d.ts check, version consistency, provenance) ran for real."
             echo ""
             echo "What a live run would have published:"
-            npm publish --dry-run
+            npm publish "$TARBALL" --dry-run
             echo ""
             echo "To publish: set the repo variable PUBLISH_LIVE=true, re-run, then UNSET it."
             exit 0
@@ -176,4 +171,4 @@ jobs:
             *)   DIST_TAG=latest ;;
           esac
           echo "::notice::ARMED — publishing ${TARBALL} (${PKG_VERSION}) via OIDC trusted publishing under dist-tag ${DIST_TAG}"
-          npm publish --tag "$DIST_TAG"
+          npm publish "$TARBALL" --tag "$DIST_TAG"
